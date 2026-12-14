@@ -6,10 +6,19 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let display: DisplayService
     private let onSelectAngle: (Angle) -> Void
+    private let onToggle: () -> Void
+    private let hotKeyRegistered: Bool
 
-    init(display: DisplayService, onSelectAngle: @escaping (Angle) -> Void) {
+    init(
+        display: DisplayService,
+        hotKeyRegistered: Bool,
+        onSelectAngle: @escaping (Angle) -> Void,
+        onToggle: @escaping () -> Void
+    ) {
         self.display = display
+        self.hotKeyRegistered = hotKeyRegistered
         self.onSelectAngle = onSelectAngle
+        self.onToggle = onToggle
         super.init()
         let menu = NSMenu()
         menu.delegate = self
@@ -54,6 +63,12 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             menu.addItem(item)
         }
 
+        let toggleTitle = hotKeyRegistered ? "가로↔세로 전환" : "가로↔세로 전환 (단축키 등록 실패)"
+        let toggle = makeItem(toggleTitle, #selector(toggle), key: "r")
+        toggle.keyEquivalentModifierMask = [.control, .option, .command]
+        toggle.isEnabled = available && current != nil
+        menu.addItem(toggle)
+
         menu.addItem(.separator())
         menu.addItem(makeItem("디스플레이 설정 열기…", #selector(openDisplaySettings)))
         menu.addItem(makeItem("종료", #selector(quit), key: "q"))
@@ -65,6 +80,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     @objc private func selectAngle(_ sender: NSMenuItem) {
         guard let angle = Angle(rawValue: sender.tag) else { return }
         onSelectAngle(angle)
+    }
+
+    @objc private func toggle() {
+        onToggle()
     }
 
     @objc private func openDisplaySettings() {
