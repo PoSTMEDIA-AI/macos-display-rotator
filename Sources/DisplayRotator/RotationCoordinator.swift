@@ -85,7 +85,7 @@ final class RotationCoordinator {
                 // 사용자가 직접 한 동작이 아니므로 실패해도 창을 띄우지 않는다.
                 if case .failure(let error) = result {
                     succeeded = false
-                    NSLog("DisplayRotator: 회전 재적용 실패 — %@", error.message)
+                    NSLog("DisplayRotator: reapply failed — %@", error.message)
                 }
                 self.reapplyGate.attemptFinished(succeeded: succeeded, now: Date())
                 self.finish()
@@ -131,7 +131,7 @@ final class RotationCoordinator {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = "화면을 회전하지 못했습니다"
+        alert.messageText = "Couldn't rotate the display"
         alert.informativeText = error.message
         alert.runModal()
     }

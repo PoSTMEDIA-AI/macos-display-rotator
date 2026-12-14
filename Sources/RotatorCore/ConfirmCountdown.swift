@@ -19,5 +19,7 @@ public struct ConfirmCountdown {
         return remaining == 0 ? .revert : nil
     }
 
-    public var message: String { "\(remaining)초 후 \(previous.label)로 되돌립니다." }
+    public var message: String {
+        "Reverting to \(previous.label) in \(remaining) \(remaining == 1 ? "second" : "seconds")."
+    }
 }

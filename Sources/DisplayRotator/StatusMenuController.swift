@@ -33,7 +33,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
     func refreshIcon() {
         let symbol = RotationPolicy.iconSymbol(for: display.currentBuiltInAngle())
-        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "화면 회전")
+        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Display Rotator")
         image?.isTemplate = true
         statusItem.button?.image = image
     }
@@ -47,11 +47,11 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
         let title: String
         if !available {
-            title = "회전 기능을 쓸 수 없음 (macOS 비공개 API 없음)"
+            title = "Rotation unavailable (private macOS API missing)"
         } else if let current {
-            title = "내장 화면 — 현재 \(current.label)"
+            title = "Built-in Display — \(current.label)"
         } else {
-            title = "내장 화면을 찾을 수 없음"
+            title = "Built-in display not found"
         }
         let header = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         header.isEnabled = false
@@ -67,23 +67,23 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             menu.addItem(item)
         }
 
-        let toggleTitle = hotKeyRegistered ? "가로↔세로 전환" : "가로↔세로 전환 (단축키 등록 실패)"
+        let toggleTitle = hotKeyRegistered ? "Toggle Landscape / Portrait" : "Toggle Landscape / Portrait (shortcut unavailable)"
         let toggle = makeItem(toggleTitle, #selector(toggle), key: "r")
         toggle.keyEquivalentModifierMask = [.control, .option, .command]
         toggle.isEnabled = available && current != nil
         menu.addItem(toggle)
 
         menu.addItem(.separator())
-        let reapply = makeItem("회전 상태 기억·재적용", #selector(toggleReapply))
+        let reapply = makeItem("Remember & Reapply Rotation", #selector(toggleReapply))
         reapply.state = prefs.reapplyEnabled ? .on : .off
         menu.addItem(reapply)
-        let login = makeItem("로그인 시 자동 실행", #selector(toggleLoginItem))
+        let login = makeItem("Launch at Login", #selector(toggleLoginItem))
         login.state = LoginItem.isEnabled ? .on : .off
         menu.addItem(login)
 
         menu.addItem(.separator())
-        menu.addItem(makeItem("디스플레이 설정 열기…", #selector(openDisplaySettings)))
-        menu.addItem(makeItem("종료", #selector(quit), key: "q"))
+        menu.addItem(makeItem("Displays Settings…", #selector(openDisplaySettings)))
+        menu.addItem(makeItem("Quit DisplayRotator", #selector(quit), key: "q"))
         refreshIcon()
     }
 
@@ -107,13 +107,13 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             try LoginItem.setEnabled(!LoginItem.isEnabled)
             if LoginItem.requiresApproval {
                 showAlert(
-                    "로그인 항목 승인이 필요합니다",
-                    "시스템 설정 > 일반 > 로그인 항목에서 DisplayRotator를 허용해주세요."
+                    "Login item needs approval",
+                    "Allow DisplayRotator in System Settings > General > Login Items."
                 )
                 SMAppService.openSystemSettingsLoginItems()
             }
         } catch {
-            showAlert("로그인 항목을 바꾸지 못했습니다", error.localizedDescription)
+            showAlert("Couldn't change the login item", error.localizedDescription)
         }
     }
 

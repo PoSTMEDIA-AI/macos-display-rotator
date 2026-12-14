@@ -27,7 +27,7 @@ static Class MPDisplayClass(void) {
                 cls = candidate;
             }
         } @catch (NSException *exception) {
-            NSLog(@"DisplayRotator: MonitorPanel 로드 중 예외 — %@", exception);
+            NSLog(@"DisplayRotator: exception while loading MonitorPanel — %@", exception);
             cls = Nil;
         }
     });
@@ -49,7 +49,7 @@ BOOL MPBridgeRequestRotation(uint32_t displayID, int degrees) {
         gLastDisplay = display;
         return YES;
     } @catch (NSException *exception) {
-        NSLog(@"DisplayRotator: 회전 요청 중 예외 — %@", exception);
+        NSLog(@"DisplayRotator: exception while requesting rotation — %@", exception);
         return NO;
     }
 }

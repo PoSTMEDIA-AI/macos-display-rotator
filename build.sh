@@ -27,7 +27,7 @@ make_dmg() {
     staging="$(mktemp -d)"
     cp -R "$app" "$staging/"
     ln -s /Applications "$staging/Applications"
-    cp "Resources/dmg/처음 실행하기.txt" "$staging/"
+    cp "Resources/dmg/Read Me First.txt" "$staging/"
     rm -f "$dmg"
     hdiutil create -volname "DisplayRotator" -srcfolder "$staging" -fs HFS+ -format UDZO -ov "$dmg" >/dev/null
     rm -rf "$staging"
@@ -38,9 +38,10 @@ swift build -c release
 BIN_DIR="$(swift build -c release --show-bin-path)"
 
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_DIR/DisplayRotator" "$APP/Contents/MacOS/DisplayRotator"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 # hardened runtime은 공증에 필요하다. release에서 Xcode가 Developer ID로 다시 서명한다.
 codesign --force --options runtime --sign - "$APP"
 echo "built: $APP"

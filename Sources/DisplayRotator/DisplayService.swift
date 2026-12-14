@@ -11,11 +11,11 @@ enum RotationError: Error {
     var message: String {
         switch self {
         case .unavailable:
-            return "이 macOS 버전에서는 내장 화면 회전 기능(비공개 API)을 쓸 수 없습니다."
+            return "Built-in display rotation (a private macOS API) isn't available on this version of macOS."
         case .noBuiltInDisplay:
-            return "내장 화면을 찾을 수 없습니다. 덮개가 닫혀 있는지 확인하세요."
+            return "The built-in display wasn't found. Make sure the lid is open."
         case .timedOut(let last):
-            return "10초 안에 회전이 끝나지 않았습니다. 현재 각도: \(last?.label ?? "알 수 없음")"
+            return "Rotation didn't finish within 10 seconds. Current angle: \(last?.label ?? "unknown")."
         }
     }
 }

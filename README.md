@@ -1,57 +1,110 @@
-# DisplayRotator
+<p align="center">
+  <img src="docs/images/hero.png" alt="DisplayRotator — rotate your MacBook's built-in display from the menu bar" width="100%">
+</p>
 
-맥북 **내장 화면**을 메뉴바에서 0° / 90° / 180° / 270°로 돌리는 앱입니다.
-Apple Silicon 맥의 시스템 설정에는 내장 화면 회전 메뉴가 없어서 만들었습니다.
+# DisplayRotator for macOS
 
-## 기능
+**Rotate your MacBook's built-in display to portrait (or upside down) from the menu bar.**
 
-- 메뉴바 아이콘 → 각도 선택 → 15초 확인창(유지 / 되돌리기, 시간이 다 되면 되돌림)
-- `⌃⌥⌘R`: 가로(0°) ↔ 마지막 세로 각도(90° 또는 270°). 확인 없이 바로 적용
-- 회전 상태 기억·재적용: 외장 모니터 연결이 바뀌거나 잠자기에서 깨어나 회전이 풀리면 다시 돌림
-- 로그인 시 자동 실행(메뉴에서 켜기)
-- 아이콘으로 상태 표시: 가로 ▭ / 세로 ▯
+On Apple Silicon Macs, System Settings only offers rotation for external monitors. The built-in
+display stays stuck in landscape. DisplayRotator adds the missing control: pick 0°, 90°, 180°, or
+270° from the menu bar, or press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> to flip between
+landscape and portrait.
 
-## 빌드와 설치
+<p align="center">
+  <a href="https://github.com/PoSTMEDIA-AI/macos-display-rotator/releases/latest"><b>⬇︎ Download the latest release</b></a>
+</p>
 
-```sh
-swift test              # 로직 단위 테스트
-./build.sh              # build/DisplayRotator.app 생성 (ad-hoc 서명)
-./build.sh install      # /Applications에 설치하고 실행
-./build.sh dmg          # 개발용 DMG (ad-hoc 서명, 다른 맥에서는 처음에 경고)
-./build.sh release      # 배포용 DMG (Developer ID 서명 + Apple 공증 + 스테이플)
-```
+## Features
 
-`release`는 SwiftPM 결과물을 Xcode 아카이브 형식으로 감싼 뒤 `xcodebuild -exportArchive`로
-**클라우드 관리 Developer ID 인증서**로 서명하고 공증까지 받습니다. 로컬 인증서나 앱 암호는 필요 없고,
-Xcode에 `POSTMEDIA (KR)` 팀(`TEAM_ID`, 기본 `Z5MM7U5HGY`)의 Admin 이상 계정이 로그인되어 있으면 됩니다.
-결과물 `build/DisplayRotator-<버전>.dmg`는 다른 맥에서 경고 없이 열립니다.
+- **Four orientations.** Rotate the built-in display to 0°, 90°, 180°, or 270°.
+- **Safe by default.** After every rotation from the menu, a dialog asks you to keep it. If you
+  do nothing for 15 seconds, the display reverts automatically, the same way System Settings
+  handles display changes.
+- **Global shortcut.** <kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> toggles between landscape
+  and your last portrait angle (90° or 270°), instantly and from any app. No Accessibility
+  permission is needed.
+- **Remembers your rotation.** macOS can reset the orientation when you plug or unplug an external
+  monitor or when the Mac wakes from sleep. DisplayRotator puts it back.
+- **Launch at login**, if you want it.
+- **Tiny and native.** It is a Swift and AppKit menu bar app with no dependencies. It has no Dock
+  icon, and its menu bar icon shows the current orientation (▭ / ▯).
 
-새 버전을 배포할 때는 `Resources/Info.plist`의 `CFBundleShortVersionString`과 `CFBundleVersion`을 올립니다.
+## Screenshots
 
-Mac App Store와 TestFlight에는 올리지 않습니다. 회전에 비공개 API를 써서 App Store 심사 지침 2.5.1(공개 API만 허용)에 맞지 않습니다.
+| Menu bar | Confirmation |
+| :---: | :---: |
+| <img src="docs/images/menu.png" alt="Menu with 0°, 90°, 180°, 270°, toggle, and settings" width="380"> | <img src="docs/images/confirm.png" alt="Keep this display rotation? Reverting to 0° in 14 seconds." width="380"> |
 
-요구 사항: macOS 13 이상, Xcode(Swift 6 툴체인).
+## Install
 
-## 비상 복구
+1. Download `DisplayRotator-<version>.dmg` from
+   [Releases](https://github.com/PoSTMEDIA-AI/macos-display-rotator/releases/latest).
+2. Open the DMG and drag **DisplayRotator** into **Applications**.
+3. Launch it. The display icon appears in the menu bar.
 
-화면이 원하지 않는 방향으로 돌아가서 조작하기 어려우면:
+The app is signed with a Developer ID and notarized by Apple, so it opens without Gatekeeper
+warnings.
 
-1. 15초 확인창이 떠 있다면 아무것도 누르지 않고 기다리면 원래대로 돌아갑니다.
-2. `⌃⌥⌘R`을 누르면 가로(0°)로 돌아갑니다(세로 상태일 때). 이 각도가 저장되므로 재적용도 가로를 유지합니다.
-3. 그래도 안 되면 **먼저 앱을 끄고 저장된 각도를 지웁니다.** 앱이 켜져 있으면 "회전 상태 기억·재적용"이
-   다른 방법으로 바꾼 각도를 약 2초 뒤에 다시 돌려놓습니다.
+**Requirements:** an Apple Silicon Mac (M1 or later) running macOS 13 Ventura or later.
+
+## Emergency recovery
+
+If the display ends up in an orientation that is hard to work with:
+
+1. If the confirmation dialog is still open, wait 15 seconds and the display reverts.
+2. Press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd>. From portrait, this returns to landscape
+   and saves landscape as your preferred orientation.
+3. If that doesn't help, **quit the app and clear its saved angle first**. Otherwise "Remember &
+   Reapply Rotation" restores the saved angle about two seconds after you change it another way.
    ```sh
    pkill -x DisplayRotator
    defaults delete ai.postmedia.DisplayRotator
    ```
-4. 그다음 `displayplacer list`로 내장 화면 ID를 확인하고
-   `displayplacer "id:<내장 화면 ID> degree:0"`을 실행합니다(`brew install displayplacer`).
-5. 그래도 안 되면 안전 모드로 부팅하면 디스플레이 설정이 초기화됩니다. 로그인 시 자동 실행을 켜두었다면
-   일반 모드로 다시 로그인하기 전에 3번의 `defaults delete`를 해두세요. 그러지 않으면 로그인할 때 앱이
-   저장된 각도를 다시 적용합니다.
+4. Then reset the rotation with [displayplacer](https://github.com/jakehilborn/displayplacer)
+   (`brew install displayplacer`). Run `displayplacer list` to find the built-in display's ID, then
+   run `displayplacer "id:<built-in id> degree:0"`.
+5. As a last resort, restart in Safe Mode, which resets the display configuration. If you turned
+   on Launch at Login, run the `defaults delete` command from step 3 first.
 
-## 주의
+## How it works
 
-회전에는 macOS의 비공개 프레임워크(`MonitorPanel.framework`의 `MPDisplay setOrientation:`)를 씁니다.
-macOS가 크게 업데이트되면 작동하지 않을 수 있습니다. 이때는 메뉴에
-"회전 기능을 쓸 수 없음"이 표시되고 앱이 강제 종료되지는 않습니다.
+macOS has no public API for rotating a display. CoreGraphics can read the current angle but cannot
+change it. DisplayRotator does what System Settings does internally for external monitors: at
+runtime it loads Apple's private `MonitorPanel.framework` and calls `-[MPDisplay setOrientation:]`.
+It then polls `CGDisplayRotation` until the change lands, which never blocks the UI. The same
+approach is used by the excellent [displayplacer](https://github.com/jakehilborn/displayplacer) CLI.
+
+Some things to know:
+
+- A major macOS update could change or remove this private API. If that happens, the menu shows
+  "Rotation unavailable" and the app keeps running instead of crashing.
+- Because it uses a private API, DisplayRotator can't be distributed through the Mac App Store or
+  TestFlight. App Store Review Guideline 2.5.1 only allows public APIs. It is distributed directly
+  as a notarized download instead.
+
+## Build from source
+
+You need Xcode 16 or later (Swift 6 toolchain).
+
+```sh
+swift test              # unit tests for the rotation logic
+./build.sh              # build/DisplayRotator.app (ad-hoc signed, for local use)
+./build.sh install      # build and install into /Applications
+./build.sh dmg          # ad-hoc signed DMG (Gatekeeper warns on other Macs)
+./build.sh release      # Developer ID signed, notarized, and stapled DMG
+```
+
+`release` wraps the SwiftPM build in an `.xcarchive` and uses `xcodebuild -exportArchive` with a
+cloud-managed Developer ID certificate. Signing and notarization use the Apple account signed in
+to Xcode. No local certificate or app-specific password is needed. Set `TEAM_ID` to use your own
+team.
+
+### Project layout
+
+| Path | What it is |
+| --- | --- |
+| `Sources/RotatorCore` | Pure logic: angles, toggle rules, the reapply gate, the countdown, and preferences. Unit tested. |
+| `Sources/MonitorPanelBridge` | A small Objective-C bridge to the private MonitorPanel API. |
+| `Sources/DisplayRotator` | The AppKit menu bar app: status menu, confirmation dialog, hot key, and display monitoring. |
+| `scripts/` | Generators for the app icon and the README artwork. |
