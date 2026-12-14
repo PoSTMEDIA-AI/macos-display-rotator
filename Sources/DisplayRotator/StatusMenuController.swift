@@ -1,5 +1,6 @@
 import AppKit
 import RotatorCore
+import ServiceManagement
 
 /// 메뉴바 아이콘과 메뉴. 메뉴는 열 때마다 현재 상태로 다시 만든다.
 final class StatusMenuController: NSObject, NSMenuDelegate {
@@ -76,6 +77,9 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         let reapply = makeItem("회전 상태 기억·재적용", #selector(toggleReapply))
         reapply.state = prefs.reapplyEnabled ? .on : .off
         menu.addItem(reapply)
+        let login = makeItem("로그인 시 자동 실행", #selector(toggleLoginItem))
+        login.state = LoginItem.isEnabled ? .on : .off
+        menu.addItem(login)
 
         menu.addItem(.separator())
         menu.addItem(makeItem("디스플레이 설정 열기…", #selector(openDisplaySettings)))
@@ -96,6 +100,29 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
     @objc private func toggleReapply() {
         prefs.reapplyEnabled.toggle()
+    }
+
+    @objc private func toggleLoginItem() {
+        do {
+            try LoginItem.setEnabled(!LoginItem.isEnabled)
+            if LoginItem.requiresApproval {
+                showAlert(
+                    "로그인 항목 승인이 필요합니다",
+                    "시스템 설정 > 일반 > 로그인 항목에서 DisplayRotator를 허용해주세요."
+                )
+                SMAppService.openSystemSettingsLoginItems()
+            }
+        } catch {
+            showAlert("로그인 항목을 바꾸지 못했습니다", error.localizedDescription)
+        }
+    }
+
+    private func showAlert(_ title: String, _ message: String) {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = message
+        alert.runModal()
     }
 
     @objc private func openDisplaySettings() {
