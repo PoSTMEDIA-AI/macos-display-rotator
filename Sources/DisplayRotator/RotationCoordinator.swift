@@ -10,6 +10,7 @@ final class RotationCoordinator {
     private(set) var isConfirmPending = false
     private(set) var isBusy = false
     private var reapplyGate = ReapplyGate()
+    private var recheckTimer: Timer?
 
     init(display: DisplayService, prefs: Preferences, onStateChange: @escaping () -> Void) {
         self.display = display
@@ -58,25 +59,37 @@ final class RotationCoordinator {
         }
     }
 
-    /// 회전이 풀렸으면 마지막으로 유지한 각도로 다시 돌린다. 게이트가 반복 시도를 막는다.
-    func reapplyIfNeeded() {
-        guard !isBusy else { return }
+    /// 회전이 풀렸으면 마지막으로 유지한 각도로 다시 돌린다.
+    /// 바쁘면 미뤘다가 끝난 뒤, 쿨다운 중이면 끝난 뒤 다시 확인한다(ReapplyGate).
+    func reapplyIfNeeded(trigger: ReapplyTrigger = .event) {
         let desired = prefs.desiredAngle
-        guard reapplyGate.shouldAttempt(
+        let decision = reapplyGate.evaluate(
             current: display.currentBuiltInAngle(),
             desired: desired,
             enabled: prefs.reapplyEnabled,
-            confirmPending: isConfirmPending,
+            blocked: isBusy || isConfirmPending,
+            trigger: trigger,
             now: Date()
-        ) else { return }
+        )
 
-        isBusy = true
-        display.rotateBuiltIn(to: desired) { [weak self] result in
-            // 사용자가 직접 한 동작이 아니므로 실패해도 창을 띄우지 않는다.
-            if case .failure(let error) = result {
-                NSLog("DisplayRotator: 회전 재적용 실패 — %@", error.message)
+        switch decision {
+        case .skip, .deferred:
+            return
+        case .retry(let delay):
+            scheduleRecheck(after: delay)
+        case .attempt:
+            isBusy = true
+            display.rotateBuiltIn(to: desired) { [weak self] result in
+                guard let self else { return }
+                var succeeded = true
+                // 사용자가 직접 한 동작이 아니므로 실패해도 창을 띄우지 않는다.
+                if case .failure(let error) = result {
+                    succeeded = false
+                    NSLog("DisplayRotator: 회전 재적용 실패 — %@", error.message)
+                }
+                self.reapplyGate.attemptFinished(succeeded: succeeded, now: Date())
+                self.finish()
             }
-            self?.finish()
         }
     }
 
@@ -100,6 +113,18 @@ final class RotationCoordinator {
     private func finish() {
         isBusy = false
         onStateChange()
+        if reapplyGate.takePendingRecheck() {
+            reapplyIfNeeded(trigger: .recheck)
+        }
+    }
+
+    private func scheduleRecheck(after delay: TimeInterval) {
+        recheckTimer?.invalidate()
+        let timer = Timer(timeInterval: delay, repeats: false) { [weak self] _ in
+            self?.reapplyIfNeeded(trigger: .recheck)
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        recheckTimer = timer
     }
 
     private func presentError(_ error: RotationError) {

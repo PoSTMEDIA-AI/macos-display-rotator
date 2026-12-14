@@ -37,3 +37,10 @@ import Testing
     #expect(!RotationPolicy.needsRotation(current: nil, target: .d90))
     #expect(RotationPolicy.needsRotation(current: .d0, target: .d90))
 }
+
+// M3: CGDisplayRotation이 이상한 값을 돌려줘도 강제 종료하지 않는다.
+@Test func angleRejectsNonFiniteDegrees() {
+    #expect(Angle(degrees: .nan) == nil)
+    #expect(Angle(degrees: .infinity) == nil)
+    #expect(Angle(degrees: -.infinity) == nil)
+}

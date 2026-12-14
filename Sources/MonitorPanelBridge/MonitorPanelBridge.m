@@ -17,13 +17,18 @@ static Class MPDisplayClass(void) {
     static Class cls = Nil;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
-        NSBundle *bundle = [NSBundle bundleWithPath:kMonitorPanelPath];
-        if (bundle == nil || ![bundle load]) { return; }
-        Class candidate = NSClassFromString(@"MPDisplay");
-        if (candidate != Nil
-            && [candidate instancesRespondToSelector:@selector(initWithCGSDisplayID:)]
-            && [candidate instancesRespondToSelector:@selector(setOrientation:)]) {
-            cls = candidate;
+        @try {
+            NSBundle *bundle = [NSBundle bundleWithPath:kMonitorPanelPath];
+            if (bundle == nil || ![bundle load]) { return; }
+            Class candidate = NSClassFromString(@"MPDisplay");
+            if (candidate != Nil
+                && [candidate instancesRespondToSelector:@selector(initWithCGSDisplayID:)]
+                && [candidate instancesRespondToSelector:@selector(setOrientation:)]) {
+                cls = candidate;
+            }
+        } @catch (NSException *exception) {
+            NSLog(@"DisplayRotator: MonitorPanel 로드 중 예외 — %@", exception);
+            cls = Nil;
         }
     });
     return cls;
@@ -36,9 +41,15 @@ BOOL MPBridgeIsAvailable(void) {
 BOOL MPBridgeRequestRotation(uint32_t displayID, int degrees) {
     Class cls = MPDisplayClass();
     if (cls == Nil) { return NO; }
-    id display = [[cls alloc] initWithCGSDisplayID:(int)displayID];
-    if (display == nil) { return NO; }
-    [display setOrientation:degrees];
-    gLastDisplay = display;
-    return YES;
+    // 비공개 API가 바뀌어 예외를 던져도 앱이 강제 종료되지 않게 한다(Swift는 ObjC 예외를 잡지 못함).
+    @try {
+        id display = [[cls alloc] initWithCGSDisplayID:(int)displayID];
+        if (display == nil) { return NO; }
+        [display setOrientation:degrees];
+        gLastDisplay = display;
+        return YES;
+    } @catch (NSException *exception) {
+        NSLog(@"DisplayRotator: 회전 요청 중 예외 — %@", exception);
+        return NO;
+    }
 }
