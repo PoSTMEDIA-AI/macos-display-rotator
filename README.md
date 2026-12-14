@@ -17,11 +17,18 @@ Apple Silicon 맥의 시스템 설정에는 내장 화면 회전 메뉴가 없�
 swift test              # 로직 단위 테스트
 ./build.sh              # build/DisplayRotator.app 생성 (ad-hoc 서명)
 ./build.sh install      # /Applications에 설치하고 실행
-./build.sh dmg          # 배포용 build/DisplayRotator-<버전>.dmg 생성
+./build.sh dmg          # 개발용 DMG (ad-hoc 서명, 다른 맥에서는 처음에 경고)
+./build.sh release      # 배포용 DMG (Developer ID 서명 + Apple 공증 + 스테이플)
 ```
 
-배포용 DMG는 임시(ad-hoc) 서명이고 Apple 공증을 받지 않았습니다. 다른 맥에서 처음 실행할 때는
-시스템 설정 > 개인정보 보호 및 보안에서 "그래도 열기"를 한 번 눌러야 합니다(DMG 안의 `처음 실행하기.txt` 참고).
+`release`는 SwiftPM 결과물을 Xcode 아카이브 형식으로 감싼 뒤 `xcodebuild -exportArchive`로
+**클라우드 관리 Developer ID 인증서**로 서명하고 공증까지 받습니다. 로컬 인증서나 앱 암호는 필요 없고,
+Xcode에 `POSTMEDIA (KR)` 팀(`TEAM_ID`, 기본 `Z5MM7U5HGY`)의 Admin 이상 계정이 로그인되어 있으면 됩니다.
+결과물 `build/DisplayRotator-<버전>.dmg`는 다른 맥에서 경고 없이 열립니다.
+
+새 버전을 배포할 때는 `Resources/Info.plist`의 `CFBundleShortVersionString`과 `CFBundleVersion`을 올립니다.
+
+Mac App Store와 TestFlight에는 올리지 않습니다. 회전에 비공개 API를 써서 App Store 심사 지침 2.5.1(공개 API만 허용)에 맞지 않습니다.
 
 요구 사항: macOS 13 이상, Xcode(Swift 6 툴체인).
 
@@ -35,7 +42,7 @@ swift test              # 로직 단위 테스트
    다른 방법으로 바꾼 각도를 약 2초 뒤에 다시 돌려놓습니다.
    ```sh
    pkill -x DisplayRotator
-   defaults delete com.local.DisplayRotator
+   defaults delete ai.postmedia.DisplayRotator
    ```
 4. 그다음 `displayplacer list`로 내장 화면 ID를 확인하고
    `displayplacer "id:<내장 화면 ID> degree:0"`을 실행합니다(`brew install displayplacer`).

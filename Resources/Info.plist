@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>com.local.DisplayRotator</string>
+    <string>ai.postmedia.DisplayRotator</string>
     <key>CFBundleName</key>
     <string>DisplayRotator</string>
     <key>CFBundleDisplayName</key>
