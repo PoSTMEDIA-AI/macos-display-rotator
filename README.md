@@ -108,3 +108,7 @@ team.
 | `Sources/MonitorPanelBridge` | A small Objective-C bridge to the private MonitorPanel API. |
 | `Sources/DisplayRotator` | The AppKit menu bar app: status menu, confirmation dialog, hot key, and display monitoring. |
 | `scripts/` | Generators for the app icon and the README artwork. |
+
+## License
+
+DisplayRotator is released under the [MIT License](LICENSE).
