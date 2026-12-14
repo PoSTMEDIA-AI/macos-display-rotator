@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var coordinator: RotationCoordinator!
     private var menuController: StatusMenuController!
     private var hotKey: HotKey?
+    private var reapplyMonitor: ReapplyMonitor?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         coordinator = RotationCoordinator(display: display, prefs: prefs) { [weak self] in
@@ -17,9 +18,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         menuController = StatusMenuController(
             display: display,
+            prefs: prefs,
             hotKeyRegistered: hotKey != nil,
             onSelectAngle: { [weak self] angle in self?.coordinator.rotateFromMenu(to: angle) },
             onToggle: { [weak self] in self?.coordinator.toggleFromHotKey() }
         )
+
+        let monitor = ReapplyMonitor { [weak self] in
+            self?.coordinator.reapplyIfNeeded()
+            self?.menuController.refreshIcon()
+        }
+        monitor.start()
+        reapplyMonitor = monitor
+        coordinator.reapplyIfNeeded()
     }
 }

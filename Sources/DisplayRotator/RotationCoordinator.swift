@@ -9,6 +9,7 @@ final class RotationCoordinator {
 
     private(set) var isConfirmPending = false
     private(set) var isBusy = false
+    private var reapplyGate = ReapplyGate()
 
     init(display: DisplayService, prefs: Preferences, onStateChange: @escaping () -> Void) {
         self.display = display
@@ -57,8 +58,27 @@ final class RotationCoordinator {
         }
     }
 
-    /// Task 6에서 구현한다.
-    func reapplyIfNeeded() {}
+    /// 회전이 풀렸으면 마지막으로 유지한 각도로 다시 돌린다. 게이트가 반복 시도를 막는다.
+    func reapplyIfNeeded() {
+        guard !isBusy else { return }
+        let desired = prefs.desiredAngle
+        guard reapplyGate.shouldAttempt(
+            current: display.currentBuiltInAngle(),
+            desired: desired,
+            enabled: prefs.reapplyEnabled,
+            confirmPending: isConfirmPending,
+            now: Date()
+        ) else { return }
+
+        isBusy = true
+        display.rotateBuiltIn(to: desired) { [weak self] result in
+            // 사용자가 직접 한 동작이 아니므로 실패해도 창을 띄우지 않는다.
+            if case .failure(let error) = result {
+                NSLog("DisplayRotator: 회전 재적용 실패 — %@", error.message)
+            }
+            self?.finish()
+        }
+    }
 
     // MARK: Private
 

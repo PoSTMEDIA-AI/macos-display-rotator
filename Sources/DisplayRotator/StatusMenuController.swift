@@ -5,17 +5,20 @@ import RotatorCore
 final class StatusMenuController: NSObject, NSMenuDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let display: DisplayService
+    private let prefs: Preferences
     private let onSelectAngle: (Angle) -> Void
     private let onToggle: () -> Void
     private let hotKeyRegistered: Bool
 
     init(
         display: DisplayService,
+        prefs: Preferences,
         hotKeyRegistered: Bool,
         onSelectAngle: @escaping (Angle) -> Void,
         onToggle: @escaping () -> Void
     ) {
         self.display = display
+        self.prefs = prefs
         self.hotKeyRegistered = hotKeyRegistered
         self.onSelectAngle = onSelectAngle
         self.onToggle = onToggle
@@ -70,6 +73,11 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         menu.addItem(toggle)
 
         menu.addItem(.separator())
+        let reapply = makeItem("회전 상태 기억·재적용", #selector(toggleReapply))
+        reapply.state = prefs.reapplyEnabled ? .on : .off
+        menu.addItem(reapply)
+
+        menu.addItem(.separator())
         menu.addItem(makeItem("디스플레이 설정 열기…", #selector(openDisplaySettings)))
         menu.addItem(makeItem("종료", #selector(quit), key: "q"))
         refreshIcon()
@@ -84,6 +92,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
     @objc private func toggle() {
         onToggle()
+    }
+
+    @objc private func toggleReapply() {
+        prefs.reapplyEnabled.toggle()
     }
 
     @objc private func openDisplaySettings() {
